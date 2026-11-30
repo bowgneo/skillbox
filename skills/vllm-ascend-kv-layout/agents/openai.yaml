@@ -1,0 +1,6 @@
+interface:
+  display_name: "vLLM Ascend KV Cache Layout"
+  short_description: "Trace and diagram KV cache groups, slots, and block layouts"
+
+policy:
+  allow_implicit_invocation: false
