@@ -1,0 +1,6 @@
+interface:
+  display_name: "Technical Design Sketches"
+  short_description: "Sketch code designs, model architectures, and KV cache layouts"
+
+policy:
+  allow_implicit_invocation: false

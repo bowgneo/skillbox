@@ -6,7 +6,7 @@ A collection of independently installable skills.
 
 | Skill | Purpose | Invocation |
 | --- | --- | --- |
-| [KV Cache Design](skills/kv-cache-design/) | Trace model cache groups and physical layouts. Explain or compare sharing, scheduling, and transfer designs in prose or editable Excalidraw diagrams. | Explicit only · `$kv-cache-design` |
+| [Technical Design Sketches](skills/technical-design-sketches/) | Explain software designs, model forward passes, and KV cache layouts through editable hand-drawn diagrams. | Explicit only · `$technical-design-sketches` |
 
 ## Repository layout
 
@@ -14,9 +14,10 @@ Each skill lives in `skills/<skill-name>/`. Its `SKILL.md` is the entry point, `
 
 ## Install and use
 
-Copy [skills/kv-cache-design](skills/kv-cache-design/) into your personal skills directory (typically `~/.codex/skills/`). Earlier releases used the name `vllm-ascend-kv-layout`. Invoke the current version with `$kv-cache-design`.
+Copy the [Technical Design Sketches folder](skills/technical-design-sketches/) into your personal skills directory (typically `~/.codex/skills/`). Earlier releases used the names `kv-cache-design` and `vllm-ascend-kv-layout`. Invoke this version with `$technical-design-sketches`.
 
 ```text
-Use $kv-cache-design to trace the cache entries in this model and draw the bytes in one block.
-Use $kv-cache-design to compare two prefix-sharing proposals and explain when each can release a page.
+Use $technical-design-sketches to show how the API hands an export job to a worker and when the file becomes available.
+Use $technical-design-sketches to sketch this model's forward pass and show both calls to the shared layer.
+Use $technical-design-sketches to trace two cache entries from their scheduling groups into blocks in a shared slot.
 ```

@@ -1,6 +1,0 @@
-interface:
-  display_name: "KV Cache Design"
-  short_description: "Explain KV cache layouts, reuse, and transfer designs"
-
-policy:
-  allow_implicit_invocation: false
