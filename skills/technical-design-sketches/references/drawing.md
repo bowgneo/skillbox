@@ -13,7 +13,8 @@
 ## 从 slot 定位一个 block
 
 - `Native tensor mapping` 按实际 slot 编号排列，写成 `slot 26` 等。属于同一 slot 的 entry 放在同一外框，可用两条线汇入或按来源 group 分行。用成组的首段、关键边界、末段和省略号体现全貌。
-- 先按 allocator 的实际分配数画 slot 的内部。两个独立 buffer 在同一 slot 框内分两行，同一 block ID 上下对齐。单一 packed buffer 画一行，字段顺序放到 token 展开图。每条带沿 block ID 方向展示 `N blocks`，固定 stride 的相邻格等宽。示例 ID 放在格子上行，所属组放下行，如 `b2` 在 `G0` 上方、`b4` 在 `G1` 上方。对应的两条入口线分别落在各自的格子上。跨组使用不同 ID、同一 ID 内存在偏移、或一层读取另一层的内容，应按各自真实的地址关系绘制。
+- 在 slot 框内按实际分配画 buffer，每个独立 buffer 一行。单一 packed buffer 画一行，字段顺序放到 token 展开图。每行沿 block ID 展示 `N blocks`，固定 stride 的格子在该行等宽。比较不同行时，在行首标出每个 block 的实际容量，大块画宽、小块画窄，宽差以格内标签清晰可读为准。需要按图量取字节偏移时，再使用统一的字节比例尺。
+- 同一个逻辑 block 分布在多个 buffer 时，按该组的 block table 核对各行的对应格，用一个虚线框跨行圈住这些格子。若同时跟踪两个 block，每个 block 各用一个框，颜色随所属组。格内分两行标 ID 和组名，如 `b2 / G0`、`b4 / G1`。行宽不同，框可随格子收窄或错位，避开相邻标签。入口箭头落到所访问的格子。
 - 从被选中的格子边缘拉一条曲线到该 block 的展开框，两个端点绑定到原生图形。展开框沿用同一个 block ID 和角色颜色。用 `b(N−1)` 表示 buffer 的末页时，将它留在 slot 总览。进入选定的单块后，只画该 block ID 以及块内下标 `t0, t1, …, t(B−1)`，其中 B 是这个块实际存储的 token 数。
 
 ## 从一个 token 展开到一个 block
