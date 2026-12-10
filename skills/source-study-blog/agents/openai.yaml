@@ -1,0 +1,3 @@
+interface:
+  display_name: "源码学习与技术博客"
+  short_description: "沿真实调用链读源码，结合时序图、关键代码和源码链接撰写技术博客"
