@@ -15,7 +15,7 @@ Each skill lives in `skills/<skill-name>/`. Its `SKILL.md` is the entry point. O
 
 ## Install and use
 
-Copy the skill folder from the catalog into your personal skills directory (typically `~/.codex/skills/`). Earlier releases used the names `kv-cache-design` and `vllm-ascend-kv-layout`. Invoke this version with `$technical-design-sketches`.
+Copy the folder for each skill you want from `skills/` into `~/.codex/skills/`. To use Technical Design Sketches, include `$technical-design-sketches` in your prompt. Source Study & Technical Blog can activate automatically, or you can invoke it with `$source-study-blog`.
 
 ```text
 Use $source-study-blog to trace an export request through this checkout and write an article with a sequence diagram and key source excerpts.
