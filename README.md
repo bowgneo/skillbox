@@ -8,6 +8,7 @@ A collection of independently installable skills.
 | --- | --- | --- |
 | [Technical Design Sketches](skills/technical-design-sketches/) | Explain software designs, model forward passes, and KV cache layouts through editable hand-drawn diagrams. | Explicit only · `$technical-design-sketches` |
 | [Source Study & Technical Blog](skills/source-study-blog/) | Trace a versioned implementation and write a technical article with diagrams and focused code excerpts. | Automatic · `$source-study-blog` |
+| [PR Review](skills/pr-review/) | Find regressions, code smells, and refactoring opportunities in a pull request or local diff. Explore the findings in an offline HTML report. | Automatic · `$pr-review` |
 
 ## Repository layout
 
@@ -15,9 +16,12 @@ Each skill lives in `skills/<skill-name>/`. Its `SKILL.md` is the entry point. O
 
 ## Install and use
 
-Copy the folder for each skill you want from `skills/` into `~/.codex/skills/`. To use Technical Design Sketches, include `$technical-design-sketches` in your prompt. Source Study & Technical Blog can activate automatically, or you can invoke it with `$source-study-blog`.
+Copy the folder for each skill you want from `skills/` into `~/.codex/skills/`. To use Technical Design Sketches, include `$technical-design-sketches` in your prompt. Source Study & Technical Blog and PR Review can activate automatically or by name.
+
+PR Review uses Python 3.9+ and the standard library to generate its offline report. Keep the `scripts/` and `assets/` folders alongside `SKILL.md`.
 
 ```text
+Use $pr-review to review this branch against main. Separate blocking defects from optional refactors and generate an interactive report.
 Use $source-study-blog to trace an export request through this checkout and write an article with a sequence diagram and key source excerpts.
 Use $technical-design-sketches to show how the API hands an export job to a worker and when the file becomes available.
 Use $technical-design-sketches to sketch this model's forward pass and show both calls to the shared layer.

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PR Review · 代码评审</title>
+<style>
+:root{--ink:#182c37;--muted:#506677;--line:#d9e2e6;--teal:#00675a;--soft:#e2f5ef;--red:#ad3238;--gold:#8e5400;--blue:#3558a0}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f8;color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0}h2{font-size:18px}h3{font-size:14px}small{font-size:13px}
+button,input{border:1px solid var(--line);background:white;color:inherit;font:inherit;font-size:14px;border-radius:9px;padding:7px 13px}
+button,summary{cursor:pointer}button:hover,summary:hover{background:#f3f8f8}
+:focus-visible{outline:3px solid #0d897e;outline-offset:3px}
+code,pre,.mono{font:13px/1.65 ui-monospace,Consolas,monospace}
+.wrap{width:min(1160px,93%);margin:auto}header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap,.row,.toolbar,.path,.count{display:flex;align-items:center;gap:10px}
+header .wrap{min-height:64px;justify-content:space-between}
+.brand{font-weight:750;letter-spacing:-.4px;font-size:18px}.brand svg{background:var(--teal);padding:6px;border-radius:10px;color:white}
+.row,.toolbar,.path{flex-wrap:wrap}.muted{color:var(--muted)}.path{gap:7px}
+.hero{padding:32px 0 24px}.hero .row{justify-content:space-between}
+h1{font-size:clamp(23px,3vw,34px);line-height:1.35;letter-spacing:-.6px;margin:10px 0}
+#summary{max-width:86ch;color:#3d5362}
+#flow:not(:empty){margin-top:18px}
+.path b{background:#e6edf1;color:#304957;border-radius:7px;font-size:13px;padding:5px 11px;font-weight:600}
+.path i{font-style:normal;color:var(--muted)}
+.tag{font-weight:650;display:inline-block;font-size:12px;line-height:1.55;padding:3px 9px;border-radius:6px;color:#455969;background:#edf2f5}
+#verdict{font-size:14px;padding:5px 11px}
+.fix,.issue{color:var(--red);background:#fcebec}.smell,.limited{color:var(--gold);background:#fff1d4}
+.clear,.refactor{color:var(--teal);background:var(--soft)}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start;padding-bottom:48px}
+.panel,details{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+aside{min-width:0;display:grid;gap:16px}.panel{padding:18px}.panel h2{font-size:16px;margin-bottom:10px}
+#filters{display:grid;gap:4px}
+.count{border-color:transparent;width:100%;text-align:left;padding:8px 10px;justify-content:space-between}
+.count strong{font-variant-numeric:tabular-nums}
+.count[aria-pressed=true]{background:#143c44;color:white}
+.count span:before{display:inline-block;content:"";width:8px;height:8px;background:#98abba;border-radius:3px;margin-right:9px}
+.count[data-kind=issue] span:before{background:#e76670}.count[data-kind=smell] span:before{background:#e4a23d}.count[data-kind=refactor] span:before{background:#21a58c}
+#coverage{font-size:14px}.rule{height:1px;background:var(--line);margin:15px 0}
+ul{padding-left:18px;font-size:14px;color:#435b69}li+li{margin-top:7px}li::marker{color:var(--teal)}
+#gaps li::marker{color:#bc7314}#coverage h3{margin-bottom:7px}
+.toolbar{margin-bottom:14px;justify-content:space-between}
+.toolbar h2{margin-right:auto}.toolbar input{width:min(216px,100%);min-width:0}
+#results{display:grid;gap:14px}.empty{text-align:center;padding:26px;color:var(--muted)}
+details{border-left:4px solid var(--teal)}details.issue-box{border-left-color:#c74751}details.smell-box{border-left-color:#cf8c24}
+summary{position:relative;list-style:none;padding:18px 46px 18px 20px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";position:absolute;width:8px;height:8px;right:22px;top:28px;border:solid #647985;border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open] summary:after{transform:rotate(225deg)}
+summary .row{gap:7px}.title{display:block;margin:8px 0 4px;font-size:18px;font-weight:700;line-height:1.45}
+summary code{color:var(--muted)}.body{margin:0 20px;padding:14px 0 18px;border-top:1px solid #e2e9ec}
+.field{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;padding:5px 0}
+.field b{font-size:13px;line-height:1.9;color:#526875}.field p{white-space:pre-wrap}
+pre{margin:8px 0 10px;background:#172d36;color:#f0f9fa;white-space:pre-wrap;padding:13px 16px;border-radius:10px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
+.compare section{border-radius:10px;background:#f2f5f6;padding:12px}.compare h3{font-size:12px;margin-bottom:9px;color:var(--muted)}
+.compare section:last-child{background:#eaf7f2}.compare section:last-child h3{color:var(--teal)}
+.compare b{background:#fff;border:1px solid #dce7e7}.compare .path{align-items:stretch;flex-direction:column;gap:4px}.compare i{line-height:1;text-align:center}
+#repo{font-weight:650;color:var(--teal)}#range{font-size:12px}
+@media(max-width:850px){
+ .grid{grid-template-columns:minmax(0,1fr);gap:14px}aside{display:contents}#coverage{grid-row:3}
+ #filters{grid-template-columns:repeat(4,1fr)}#nav{padding:8px}#nav h2{display:none}.count{justify-content:center;gap:6px;padding:7px 2px}
+ .toolbar input{flex:1}.hero{padding:20px 0}#range{width:100%}
+}
+@media(max-width:540px){
+ .field,.compare{grid-template-columns:minmax(0,1fr);gap:3px}.compare{gap:9px}.count span:before{display:none}
+ #filters{grid-template-columns:repeat(2,1fr)}.toolbar h2{width:100%}.body{margin:0 14px}
+ summary{padding:14px 32px 14px 14px}summary:after{right:15px}#verdict{font-size:12px}.brand{font-size:16px}
+}
+@media print{
+ body{background:white;font-size:11pt}.wrap{width:100%}button,#nav,.toolbar input,#shown{display:none!important}
+ .grid{display:block}#coverage{margin-bottom:15px}.hero{padding:12px 0}
+ details{break-inside:avoid;overflow:visible}summary:after{display:none}pre{background:#fff;color:#123;border:1px solid #ddd}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="row brand"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 8v8M18 16V9q0-4-4-4h-2m3-3-3 3 3 3"/></svg>PR Review</div>
+  <button id="print">打印全部</button>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="row"><div><div id="repo" class="mono"></div><div id="range" class="mono muted"></div></div><span id="verdict" class="tag"></span></div>
+    <h1 id="title"></h1><p id="summary"></p><div class="path" id="flow" aria-label="关键路径"></div>
+  </section>
+  <div class="grid">
+    <aside>
+      <nav class="panel" id="nav" aria-label="筛选发现"><h2>评审概览</h2><div id="filters"></div></nav>
+      <section id="coverage" class="panel">
+        <h2>验证范围</h2><div class="tag" id="scope"></div>
+        <div class="rule"></div><h3>已核对</h3><ul id="checks"></ul>
+        <div id="openChecks"><div class="rule"></div><h3>待验证</h3><ul id="gaps"></ul></div>
+      </section>
+    </aside>
+    <section aria-label="评审发现">
+      <div class="toolbar">
+        <h2>评审发现 <small class="muted" id="shown" aria-live="polite"></small></h2>
+        <input type="search" id="query" placeholder="搜索文件、符号或内容" aria-label="搜索文件、符号或内容">
+        <button id="toggle">全部展开</button>
+      </div>
+      <div id="results"></div>
+      <div class="panel empty" id="empty" hidden></div>
+    </section>
+  </div>
+  <noscript>请在启用 JavaScript 的本地浏览器中打开此报告。</noscript>
+</main>
+<script id="review-data" type="application/json">__REVIEW_JSON__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("review-data").textContent);
+const labels = {all:"全部",issue:"缺陷",smell:"代码异味",refactor:"重构机会"};
+const origins = {new:"本次引入",amplified:"本次放大",existing:"历史遗留",unknown:"归属待核实"};
+const scopes = {full:"完整评审",partial:"部分评审",focused:"专项评审"};
+const verdicts = {fix:"建议先修复 · "+data.blockers+" 项阻塞",limited:"结论受限 · 见验证范围",clear:"未发现阻塞问题"};
+function add(parent,tag,text,cls){
+  const n = document.createElement(tag);
+  if (text !== null) n.textContent = text;
+  if (cls) n.className = cls;
+  parent.append(n);
+  return n;
+}
+function path(parent,steps,arrow){
+  steps.forEach((step,i)=>{
+    if (i) add(parent,"i",arrow);
+    add(parent,"b",step);
+  });
+}
+document.title = data.title + " · PR Review";
+for (const key of ["repo","summary","title"]) $(key).textContent = data[key];
+$("range").textContent = data.base+"  →  "+data.head;
+$("verdict").textContent = verdicts[data.verdict];
+$("verdict").classList.add(data.verdict);
+$("scope").textContent = scopes[data.scope];
+path($("flow"),data.flow||[],"→");
+for (const key of ["checks","gaps"]) for (const s of data[key]||[]) add($(key),"li",s);
+$("openChecks").hidden = !data.gaps?.length;
+
+function card(f,i){
+  const box = add($("results"),"details",null,f.kind+"-box");
+  box.open = i===0 || f.blocking;
+  const head = add(box,"summary",null);
+  const tags = add(head,"span",null,"row");
+  add(tags,"span",f.id+" · "+labels[f.kind],"tag "+f.kind);
+  if (f.kind==="issue") add(tags,"span",f.severity+(f.blocking?" · 阻塞":" · 非阻塞"),"tag"+(f.blocking?" issue":""));
+  if (f.kind==="refactor") add(tags,"span",f.timing==="now"?"本次调整":"后续独立 PR","tag");
+  add(tags,"span",origins[f.origin],"tag");
+  add(head,"span",f.title,"title");
+  add(head,"code",f.location);
+  const body = add(box,"div",null,"body");
+  function field(label,value,tag="p"){
+    const row = add(body,"div",null,"field");
+    add(row,"b",label);
+    add(row,tag,value);
+  }
+  if (f.related?.length) field("关联位置",f.related.join(" · "),"code");
+  field("代码证据",f.evidence);
+  if (f.snippet) add(body,"pre",f.snippet);
+  field("实际影响",f.impact);
+  field(f.kind==="refactor"?"最小重构":"修改建议",f.fix);
+  if (f.before){
+    const pair = add(body,"div",null,"compare");
+    for (const [name,steps] of [["当前路径",f.before],["建议路径",f.after]]){
+      const side = add(pair,"section",null);
+      add(side,"h3",name);
+      path(add(side,"div",null,"path"),steps,"↓");
+    }
+  }
+  if (f.kind==="refactor") field("取舍",f.tradeoff);
+  field("验证方法",f.verify);
+  box.addEventListener("toggle",syncToggle);
+  return {box,kind:f.kind,search:box.textContent.toLowerCase()};
+}
+let filter = "all";
+const cards = data.findings.map(card);
+for (const [kind,label] of Object.entries(labels)){
+  const button = add($("filters"),"button",null,"count");
+  button.dataset.kind=kind;
+  add(button,"span",label);
+  add(button,"strong",cards.filter(c=>kind==="all"||c.kind===kind).length);
+  button.onclick=()=>{filter=kind;refresh()};
+}
+function syncToggle(){
+  const visible = cards.filter(c=>!c.box.hidden);
+  $("toggle").disabled = !visible.length;
+  $("toggle").textContent = visible.length && visible.every(c=>c.box.open)?"全部收起":"全部展开";
+}
+function refresh(){
+  const q = $("query").value.toLowerCase().trim();
+  for (const b of $("filters").children) b.setAttribute("aria-pressed",String(b.dataset.kind===filter));
+  for (const c of cards) c.box.hidden = (filter!=="all" && c.kind!==filter) || !c.search.includes(q);
+  const visible = cards.filter(c=>!c.box.hidden);
+  if (visible.length===1) visible[0].box.open=true;
+  $("shown").textContent = visible.length+" / "+cards.length;
+  $("empty").hidden = !!visible.length;
+  $("empty").textContent = cards.length?"没有匹配项，请调整分类或搜索词。":"在本次核对范围内没有确认的问题。";
+  syncToggle();
+}
+$("toggle").onclick=()=>{
+  const expand = cards.some(c=>!c.box.hidden&&!c.box.open);
+  for (const c of cards) if (!c.box.hidden) c.box.open=expand;
+  syncToggle();
+};
+$("query").oninput=refresh;
+let saved;
+window.addEventListener("beforeprint",()=>{
+  if (saved) return;
+  saved = cards.map(({box})=>[box.hidden,box.open]);
+  for (const {box} of cards){box.hidden=false;box.open=true}
+  $("empty").hidden=!!cards.length;
+});
+window.addEventListener("afterprint",()=>{
+  if (!saved) return;
+  cards.forEach(({box},i)=>{[box.hidden,box.open]=saved[i]});
+  saved=null;
+  $("empty").hidden=cards.some(c=>!c.box.hidden);
+  syncToggle();
+});
+$("print").onclick=()=>window.print();
+refresh();
+</script>
+</body>
+</html>
