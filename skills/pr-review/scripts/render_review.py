@@ -90,6 +90,66 @@ def validate_diagram(diagram, files):
             )
 
 
+def validate_comparisons(charts, files):
+    require(isinstance(charts, list) and charts, "comparisons needs at least one chart")
+    paths = {f["path"] for f in files}
+    for i, chart in enumerate(charts):
+        name = f"comparisons[{i}]"
+        require(isinstance(chart, dict), f"{name} must be an object")
+        strings(chart, "title", name)
+        if "note" in chart:
+            strings(chart, "note", name)
+        items(chart, "actors", name, 2)
+        actors = chart["actors"]
+        require(
+            len(set(actors)) == len(actors) <= 4,
+            f"{name}.actors must contain 2–4 distinct names",
+        )
+        for version in ("before", "after"):
+            side = chart.get(version)
+            key = f"{name}.{version}"
+            require(isinstance(side, dict), f"{key} must be an object")
+            strings(side, "caption", key)
+            events = side.get("events")
+            require(isinstance(events, list), f"{key}.events must be an array")
+            for j, event in enumerate(events):
+                label = f"{key}.events[{j}]"
+                if event is None:
+                    continue  # Align an insertion or deletion with the other side.
+                require(isinstance(event, dict), f"{label} must be an object")
+                strings(event, "label", label)
+                choice(event, "kind", ("call", "data", "local"), label)
+                choice(event, "from", actors, label)
+                if event["kind"] == "local":
+                    require(
+                        event.get("to", event["from"]) == event["from"],
+                        f"{label} local operations must stay with one actor",
+                    )
+                else:
+                    choice(event, "to", actors, label)
+                    require(
+                        event["from"] != event["to"],
+                        f"{label} use local for a self operation",
+                    )
+                if "changed" in event:
+                    require(
+                        type(event["changed"]) is bool,
+                        f"{label}.changed must be boolean",
+                    )
+                if "file" in event:
+                    strings(event, "file", label)
+                    require(
+                        event["file"] in paths,
+                        f"{label}.file must match a reviewed file",
+                    )
+                if "source" in event:
+                    strings(event, "source", label)
+        require(
+            any(chart["before"]["events"] + chart["after"]["events"]),
+            f"{name} needs a trace on at least one side",
+        )
+
+
 def validate(data):
     require(isinstance(data, dict), "Expected a JSON object")
     strings(data, "repo title base head summary", "review")
@@ -105,6 +165,8 @@ def validate(data):
         validate_files(data)
     if "diagram" in data:
         validate_diagram(data["diagram"], data.get("files", []))
+    if "comparisons" in data:
+        validate_comparisons(data["comparisons"], data.get("files", []))
     if data["scope"] == "overview":
         require(
             data.setdefault("findings", []) == [], "Use focus for overview questions"
