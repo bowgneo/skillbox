@@ -10,6 +10,7 @@ TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "report.html"
 MARKER = "__REVIEW_JSON__"
 KINDS = ("issue", "smell", "refactor")
 PREFIX = {"issue": "B", "smell": "S", "refactor": "R"}
+ART = ("config", "layers", "chip", "queue", "blocks", "check", "warning")
 
 
 def require(ok, message):
@@ -65,6 +66,30 @@ def validate_files(data):
         require(data.get("gaps"), "Explain incomplete file coverage in gaps")
 
 
+def validate_diagram(diagram, files):
+    require(isinstance(diagram, dict), "diagram must be an object")
+    choice(diagram, "type", ("flow", "parts", "compare"), "diagram")
+    steps = diagram.get("items")
+    require(
+        isinstance(steps, list) and 2 <= len(steps) <= 4,
+        "diagram.items needs two to four illustrated steps",
+    )
+    if diagram["type"] == "compare":
+        require(len(steps) == 2, "A comparison needs exactly two items")
+    for i, step in enumerate(steps):
+        label = f"diagram.items[{i}]"
+        require(isinstance(step, dict), f"{label} must be an object")
+        choice(step, "art", ART, label)
+        strings(step, "label", label)
+        if "note" in step:
+            strings(step, "note", label)
+        if "file" in step:
+            require(
+                any(f["path"] == step["file"] for f in files),
+                f"{label}.file must match a reviewed file",
+            )
+
+
 def validate(data):
     require(isinstance(data, dict), "Expected a JSON object")
     strings(data, "repo title base head summary", "review")
@@ -78,6 +103,8 @@ def validate(data):
         items(data, "flow", "review", 2)
     if data["scope"] == "overview" or "files" in data or "file_count" in data:
         validate_files(data)
+    if "diagram" in data:
+        validate_diagram(data["diagram"], data.get("files", []))
     if data["scope"] == "overview":
         require(
             data.setdefault("findings", []) == [], "Use focus for overview questions"

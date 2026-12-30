@@ -32,7 +32,7 @@ description: "Review a pull request, branch, commit, patch or local diff. Start 
 | `test_planner.py` | 修改 | 添加容量刚好足够和超额两组用例 | 推断用于保护准入边界和拒绝回调语义 |
 | `tools/format.toml` | 修改 | 调整换行宽度 | 待确认，描述未交代与准入逻辑的关系 |
 
-初评按“目的与方案 → 文件与原因 → 初步判断与未核实项”交付。生成 HTML 时按 [报告生成](references/report.md) 使用 `overview`。到此结束。
+初评按“目的与方案 → 文件与原因 → 初步判断与未核实项”交付。生成 HTML 时按 [报告生成](references/report.md) 使用 `overview`，配一幅能解释变化的简图。把图中的关键部分关联到对应文件，避免用图重复整段摘要。初评到此结束。
 
 ## 仅在深评或专项时继续
 

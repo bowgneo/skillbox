@@ -7,67 +7,76 @@
 <title>变更评审</title>
 <style>
 :root{
-  --text:#20252b; --secondary:#586572; --line:#d9dfe4; --faint:#f6f8fa;
-  --link:#174f94; --green:#156142; --red:#a32a29; --amber:#885512;
-  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --text:#272722;--secondary:#686862;--line:#e5e3dc;--paper:#fcfbf7;--faint:#f4f2eb;
+  --link:#995020;--red:#ab4336;--green:#257251;--amber:#95621d;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:white;color:var(--text);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
-h1,h2,p,ul,pre{margin:0}
-h1{font-size:clamp(23px,2.35vw,30px);line-height:1.4;letter-spacing:-.025em;font-weight:650}
-h2{font-size:17px;font-weight:650}
-small,.muted{font-size:13px;color:var(--secondary);font-weight:400}
+body{margin:0;background:var(--paper);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);overflow-wrap:anywhere}
+h1,h2,p,ul,pre,figure{margin:0}
+h1{font-size:clamp(25px,3.1vw,34px);font-weight:650;line-height:1.4;letter-spacing:-.025em;text-wrap:balance}
+h2{font-weight:600;font-size:17px}
+small,.muted{font-weight:400;font-size:13px;color:var(--secondary)}
 code,pre,.mono{font:13px/1.55 var(--mono)}
-button,input{font:inherit;font-size:13px;color:var(--secondary);background:transparent;border:0}
-button,summary{cursor:pointer}
-button{padding:5px 0}
-button:hover{color:var(--link);text-decoration:underline}
+button,input{font:inherit;font-size:13px;color:var(--secondary);background:transparent;border:0;padding:0}
+button,summary{cursor:pointer}button:hover{color:var(--link)}
 :focus-visible{outline:2px solid var(--link);outline-offset:3px}
-input[type=search]{width:205px;max-width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:4px;color:var(--text);background:white}
-input::placeholder{color:#697581}
-.wrap{width:min(1100px,92%);margin-inline:auto}
-header{border-bottom:1px solid var(--line)}
-header .wrap,.row,.toolbar,.file-meta,.tabs,.counts{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-header .wrap{min-height:49px;font-size:14px}
-header svg{flex:none}
-#repo{font-weight:600}
-#scope{color:var(--secondary);padding-left:13px;border-left:1px solid var(--line);font-size:13px}
-#print{margin-left:auto}
-main{padding:30px 0 54px}
-#range{color:var(--secondary);font-size:13px}
-#meta{gap:16px;margin:6px 0 16px}
-#summary{max-width:62em;font-size:16px;line-height:1.8}
-#flow:not(:empty){margin-top:10px;color:var(--secondary);font-size:14px}
-#verdict{font-weight:600;font-size:14px}
+input[type=search]{width:180px;max-width:100%;padding:4px 0;border-bottom:1px solid var(--line);border-radius:0;color:var(--text)}
+input::placeholder{color:var(--secondary)}
+.wrap{width:min(860px,90%);margin-inline:auto}
+header .wrap,.toolbar,.tabs,.counts,.file-meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header .wrap{padding:26px 0 12px;font-size:13px;color:var(--secondary)}
+header svg{color:var(--link);flex-shrink:0}
+#repo{font-weight:500}#number{font-family:var(--mono);color:var(--link)}
+#scope{margin-left:auto}#print{padding-left:14px;border-left:1px solid var(--line);line-height:1.1}
+main{padding:12px 0 54px}
+#summary{font-size:16px;line-height:1.85;color:#52514c;margin-top:12px}
+#verdict:not(:empty){display:block;margin-top:8px;font-size:14px;font-weight:600}
 .fix,.del{color:var(--red)}.clear,.add{color:var(--green)}.limited,.uncertain{color:var(--amber)}
-.toolbar{margin:27px 0 10px;gap:16px}
+.library{position:absolute;pointer-events:none}
+.drawing{display:block;width:134px;height:102px;max-width:100%;margin:0 auto 8px;stroke:#35312d;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;fill:var(--paper);overflow:visible}
+.ink{fill:#35312d}.sun,.gold{--surface:#ffce75;fill:#ffce75}
+.surface{fill:var(--surface,var(--paper))}.thin,.fine{fill:none}.thin{stroke-width:1.1}
+#diagram{display:flex;justify-content:center;gap:18px;align-items:stretch;margin:27px auto 33px;break-inside:avoid}
+.step{position:relative;flex:1;max-width:310px;min-width:0;text-align:center;align-self:flex-start;font-size:15px;font-weight:600;line-height:1.5;color:var(--text)}
+.step small{display:block;margin:4px auto 0;max-width:24em;line-height:1.55}
+.step .link-mark{font:13px var(--mono);color:var(--link);margin-left:4px}
+button.step:hover .step-title{text-decoration:underline;text-underline-offset:4px}
+.connector{position:absolute;top:37px;left:calc(50% + 74px);width:calc(100% - 130px);height:29px;color:#706959;overflow:visible;pointer-events:none}
+#diagram.four .drawing{width:112px}
+#diagram.four .connector{left:calc(50% + 60px);width:calc(100% - 102px)}
+.toolbar{margin:27px 0 11px;gap:15px}
 .toolbar h2{margin-right:auto}
-#fileCount,#shown{margin-left:5px;font-variant-numeric:tabular-nums}
-.counts{gap:8px}
-.counts span{font:13px var(--mono)}
-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
-th,td{padding:13px 16px;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}
-th{padding-block:7px;border-top:1px solid var(--line);background:var(--faint);color:var(--secondary);font-size:13px;font-weight:500}
-th:first-child{width:31%}th:last-child{width:37%}
-td:first-child code{display:block;font-weight:600}
-.dir{color:var(--secondary);font-weight:400}
-.file-meta{color:var(--secondary);font-size:12px;gap:12px;margin-top:5px}
-.file-meta .counts span{font-size:12px}
-td .basis{font-size:12px;color:var(--secondary);margin-right:7px;white-space:nowrap}
-#sourceKey{margin:7px 0 0;font-size:12px;color:var(--secondary)}
-td .uncertain{font-size:13px;margin-right:7px;font-weight:600}
-tr:hover td,summary:hover{background:#f9fafb}
+#fileCount,#shown{margin-left:4px;font-family:var(--mono)}
+.counts{gap:7px}.counts span{font:12px var(--mono)}
+#fileSearch{font-size:13px;width:115px;padding-left:20px;transition:width .15s}
+#fileSearch:focus,#fileSearch:not(:placeholder-shown){width:180px}
+#search{position:relative}#search svg{position:absolute;top:7px;left:0;color:var(--secondary);pointer-events:none}
+#fileRows{border-top:1px solid #cbc8bd}
+.file{border-bottom:1px solid var(--line)}
+.file-button{width:100%;text-align:left;display:grid;grid-template-columns:minmax(160px,34%) 1fr 14px;gap:14px;align-items:baseline;color:var(--text);padding:13px 3px}
+.file-button:after,summary:after{content:"";display:inline-block;align-self:center;justify-self:center;border:solid var(--secondary);border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:rotate(-45deg)}
+.file-button[aria-expanded=true]:after{transform:rotate(45deg)}
+.file-button[aria-expanded=true] .filename{color:var(--link)}
+.filename{font:600 13px/1.55 var(--mono)}
+.change{font-size:14px;line-height:1.6}
+.file-more{padding:0 28px 14px 3px}
+.file-meta{font-size:12px;color:var(--secondary);gap:9px;margin-bottom:5px}
+.file-meta code{font-size:12px}
+.reason{font-size:14px;color:#424139}
+.reason span:first-child{color:var(--secondary);font-size:12px;margin-right:12px}
+#sourceKey{margin-top:7px;font-size:12px;color:var(--secondary)}
 ul{padding-left:1.3em}
 li+li{margin-top:4px}
-#notes{margin-top:24px}
+#notes{margin-top:26px}
 #notes h2{margin-bottom:6px}
 #focus:not(:empty){margin-top:6px}
-#coverage{margin-top:28px;border-top:1px solid var(--line);padding-top:15px;font-size:13px;color:var(--secondary)}
-#coverage h2{font-size:14px;color:var(--text);margin-bottom:6px}
+#focus:has(li:only-child){padding:0;list-style:none}
+#coverage{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--secondary)}
+#range{display:block;margin-bottom:5px;font-size:12px}
 #coverage ul{padding:0;list-style:none}
-#gaps:not(:empty){margin-top:7px;color:var(--amber)}
-#gaps li:before{content:"未核实　"}
+#gaps:not(:empty){margin-top:5px;color:var(--amber)}
 #filters{gap:22px;border-bottom:1px solid var(--line)}
 #filters button{border-bottom:2px solid transparent;margin-bottom:-1px;padding:5px 0 8px;font-size:14px}
 #filters button[aria-pressed=true]{color:var(--text);border-color:var(--link);font-weight:600}
@@ -75,7 +84,7 @@ li+li{margin-top:4px}
 details{border-bottom:1px solid var(--line)}
 summary{display:grid;grid-template-columns:94px minmax(0,1fr) 16px;gap:12px;padding:16px 4px;align-items:baseline;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"";border:solid var(--secondary);border-width:0 1.5px 1.5px 0;width:7px;height:7px;transform:rotate(45deg)}
+summary:after{transform:rotate(45deg)}
 details[open] summary:after{transform:rotate(225deg)}
 .kind{color:var(--link);font-size:13px;font-weight:600}
 .issue-box .kind{color:var(--red)}.smell-box .kind{color:var(--amber)}
@@ -91,54 +100,181 @@ pre{background:var(--faint);border-left:2px solid var(--line);padding:10px 14px;
 .compare b{font-size:13px;font-weight:500}
 .empty{padding:20px 0;color:var(--secondary);font-size:14px}
 @media screen and (max-width:760px){
-  .wrap{width:90%}main{padding:20px 0 28px}#summary{font-size:15px}
-  .toolbar{gap:10px;margin-top:22px}.toolbar input[type=search]{width:min(185px,100%)}
-  table,tbody,tr,td{display:block}thead{display:none}tr{padding:13px 0;border-top:1px solid var(--line)}
-  tr:last-child{border-bottom:1px solid var(--line)}td{padding:0;border:0}
-  td:not(:first-child){display:grid;grid-template-columns:64px minmax(0,1fr);gap:7px;margin-top:7px}
-  td:not(:first-child):before{content:attr(data-label);color:var(--secondary);font-size:12px;line-height:2}
+  .wrap{width:91%}
+  header .wrap{padding-top:18px;gap:8px}main{padding-top:6px}
+  #summary{font-size:15px}
+  .toolbar{gap:11px}.toolbar input[type=search]{width:min(170px,100%)}
+  .file-button{grid-template-columns:1fr 16px;gap:3px 8px;padding:11px 1px}
+  .file-button:after{grid-column:2;grid-row:1}
+  .change{grid-column:1}.file-more{padding-right:15px}
   #filters{gap:16px}summary{grid-template-columns:minmax(0,1fr) 16px;gap:2px}
   .kind{grid-column:1}.subject{grid-column:1}summary:after{grid-area:1/2}.body{margin:0 0 16px}
   .field,.compare section{grid-template-columns:62px minmax(0,1fr);gap:8px}
   pre{margin-left:0}
+  #diagram.four .drawing{width:86px}
+  #diagram.four .connector{left:calc(50% + 46px);width:calc(100% - 74px)}
 }
-@media screen and (max-width:480px){
+@media screen and (max-width:580px){
+  #scope{font-size:12px}#print{display:none}
   .toolbar input[type=search]{width:100%;order:3}
+  #search{order:3;width:100%}#fileSearch,#fileSearch:focus,#fileSearch:not(:placeholder-shown){width:100%}
   #filters{gap:12px}#filters button{font-size:13px}#filters small{margin-left:3px}
-  header .wrap{gap:7px}#scope{padding-left:8px}
+  #diagram,#diagram.four{display:flex;flex-direction:column;margin:20px auto 24px;gap:14px}
+  #diagram:has(.connector){gap:26px}
+  .step{width:100%;max-width:none;display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;text-align:left;align-items:center}
+  .step .drawing,#diagram.four .drawing{height:68px;width:96px;margin:0}
+  .step small{margin:3px 0 0}
+  .connector,#diagram.four .connector{top:calc(100% + 7px);left:37px;width:22px;height:12px;transform:rotate(90deg)}
+  .connector path{d:path("M5 11H94M73 5l23 6-23 6");vector-effect:non-scaling-stroke}
 }
 @media print{
-  @page{margin:15mm}
-  body,table{font-size:10pt}.wrap{width:100%}main{padding:14px 0}
-  button,input,.toolbar input,#filters,#shown,#matchCount,summary:after{display:none!important}
-  tr,details{break-inside:avoid}.body{margin-left:0}h2,.toolbar{break-after:avoid}
-  th,td{padding:7px}code,.mono{font-size:9pt}
+  @page{margin:14mm}
+  body{background:white;font-size:10pt}.wrap{width:100%}main{padding:10px 0}
+  button:not(.step):not(.file-button),input,#filters,#shown,#matchCount,#search,summary:after,.file-button:after,.link-mark{display:none!important}
+  .file,details{break-inside:avoid}.body{margin-left:0}h2,.toolbar{break-after:avoid}
+  .file-button{padding-bottom:6px}.file-more[hidden]{display:block!important}
+  code,.mono{font-size:9pt}
+  #diagram .drawing{width:105px;height:80px}
+  #diagram .connector{top:28px;left:calc(50% + 56px);width:calc(100% - 94px);height:24px}
 }
 </style>
 </head>
 <body>
+<svg class="library" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(32)">
+      <path d="M0 0V4" stroke="#756852" stroke-width="1.1" fill="none"/>
+    </pattern>
+    <pattern id="shade" patternUnits="userSpaceOnUse" width="6" height="5">
+      <circle cx="1" cy="2" r=".8" stroke="none" fill="#ad9c83"/>
+      <circle cx="4" cy="4.5" r=".8" stroke="none" fill="#ad9c83"/>
+    </pattern>
+    <g id="floor">
+      <ellipse cx="76" cy="89" rx="54" ry="10" fill="url(#shade)" stroke="none"/>
+    </g>
+    <g id="art-config">
+      <use href="#floor"/>
+      <path d="M26 21 86 10l13 72-60 11Z" fill="url(#hatch)"/>
+      <path d="M34 15 96 10l6 75-61 5Z"/>
+      <g transform="rotate(5 75 50)">
+        <path d="M43 9H91l15 15v63H43Z"/>
+        <path d="M91 9v16l15-1Z" class="sun"/>
+        <path d="M53 22h22m-22 6h9m4 0h14M54 42h39M54 55h39M54 68h39"/>
+        <g class="sun"><circle cx="67" cy="42" r="4"/><circle cx="81" cy="55" r="4"/><circle cx="62" cy="68" r="4"/></g>
+        <path d="M48 79h10m4 0h2m5 0h2" class="thin"/>
+      </g>
+      <g transform="rotate(27 113 60)">
+        <rect x="109" y="32" width="9" height="49" rx="1" class="sun"/>
+        <path d="M109 39h9m-9 4h9m-4 0v36" class="thin"/>
+        <path d="m109 81 4 11 5-11Z"/><path d="m112 88 1 4 2-4" class="ink"/>
+      </g>
+      <path d="m14 37 7 3m-2-12 4 6m-10 13 7-1" class="fine"/>
+    </g>
+    <g id="slab">
+      <path d="m23 35 50-23 49 23v8L72 66 23 43Z" fill="url(#hatch)"/>
+      <path d="M72 59v7l50-23v-8Z" fill="#e5dfd1"/>
+      <path d="m23 35 50-23 49 23-50 24Z" class="surface"/>
+      <path d="m80 59 8-4m5-2 2-1" class="thin"/>
+    </g>
+    <g id="art-layers">
+      <use href="#floor"/>
+      <use href="#slab" y="29"/>
+      <use href="#slab" y="12" class="gold"/>
+      <use href="#slab" y="-5"/>
+      <path d="m50 31 19-9m-13 12 30-14m-24 17 22-10m-15 13 13-6" class="thin"/>
+      <path d="m94 25 6 3-6 3-6-3Z" class="sun"/>
+      <path d="m22 16 8 5m1-12 3 8m83 55 7 4m-12 0 4 7" class="fine"/>
+    </g>
+    <g id="art-chip">
+      <use href="#floor"/>
+      <g class="thin">
+        <path d="M36 60 18 68H9m34-5L24 73v8m75-16 22 11h13m-28-18 22 11h6M98 29l22-12h10M43 27l-16-8H15"/>
+        <circle cx="8" cy="68" r="2"/><circle cx="24" cy="83" r="2"/><circle cx="136" cy="76" r="2"/><circle cx="136" cy="69" r="2"/><circle cx="132" cy="17" r="2"/><circle cx="13" cy="19" r="2"/>
+      </g>
+      <path d="M16 50 72 23l56 27v9L72 88 16 59Z" fill="url(#hatch)"/>
+      <path d="M72 79v9l56-29v-9Z" fill="#ddd6c6"/>
+      <path d="M16 50 72 23l56 27-56 29Z"/>
+      <path d="M33 40 72 20l40 20v13L72 73 33 53Z" fill="#746c5e"/>
+      <path d="M33 40 72 20l40 20v13L72 73 33 53Z" fill="url(#hatch)"/>
+      <path d="m39 48-5 3v5m12-5-5 3v5m12-4-5 3v5m12-4-5 3v5m12-4-5 3v5m16-8 5 3v5m2-12 5 3v5m2-12 5 3v5m2-12 5 3v5m2-11 5 3v5" class="fine"/>
+      <path d="M33 40 72 20l40 20-40 20Z"/>
+      <path d="M42 34 72 19l30 15v6L72 55 42 40Z" fill="#d79644"/>
+      <path d="M42 34 72 19l30 15-30 15Z" class="sun"/>
+      <path d="m57 34 15-7 15 7-15 8Zm7-3 15 7m-7-11 0 15m7-11-15 7" class="thin"/>
+      <path d="m71 5v7m-10-3 4 5m17-5-4 5" class="fine"/>
+    </g>
+    <g id="art-queue">
+      <use href="#floor"/>
+      <path d="m27 44 25-18 65 6-18 23Z" fill="#ddd6c6"/>
+      <g transform="rotate(7 69 46)">
+        <path d="M42 11h62v46H42z" class="sun"/><path d="M52 18h23m6 0h14" class="thin"/>
+      </g>
+      <path d="M34 23h69v49H34z"/><path d="M44 30h30m6 0h11" class="thin"/>
+      <path d="M28 36h70v39H28z"/><path d="M38 44h32m9 0h10m-51 7h21" class="thin"/>
+      <path d="M26 55h21l5 7h23l5-7h21v34H26Z" class="sun"/>
+      <path d="m101 55 16-23v36l-16 21Z" fill="url(#hatch)"/>
+      <rect x="50" y="69" width="28" height="11" rx="2"/><path d="M56 74h16" class="thin"/>
+      <path d="m15 25 7 5m1-12 4 7m92-8-5 6m12 1-7 3" class="fine"/>
+    </g>
+    <g id="block">
+      <path d="M0 12 23 1l23 11v24L23 48 0 36Z"/>
+      <path d="m23 24 23-12v24L23 48Z" fill="url(#hatch)"/>
+      <path d="M0 12 23 1l23 11-23 12Z" class="surface"/>
+      <path d="m5 24 6 3m-6 2 10 5" class="thin"/>
+    </g>
+    <g id="art-blocks">
+      <use href="#floor"/>
+      <use href="#block" x="21" y="33"/>
+      <use href="#block" x="78" y="33"/>
+      <use href="#block" x="49" y="47"/>
+      <use href="#block" x="49" y="7" class="gold"/>
+      <path d="m33 13 8 5m1-11 4 7m58-6-4 6m12 2-9 4" class="fine"/>
+    </g>
+    <g id="art-check">
+      <use href="#floor"/>
+      <g transform="rotate(-6 68 52)">
+        <rect x="35" y="12" width="65" height="79" rx="5" fill="url(#hatch)"/>
+        <path d="M41 18h53v66H41z"/>
+        <path d="M55 10h7a6 6 0 0 1 12 0h7v12H55Z" class="sun"/>
+        <path d="M51 35l3 3 6-7m-9 19 3 3 6-7m-9 19 3 3 6-7m5-26h20M65 50h14M65 65h8" class="fine"/>
+      </g>
+      <circle cx="99" cy="69" r="21" class="sun"/>
+      <path d="m89 69 7 7 14-16" class="fine" style="stroke-width:3.3"/>
+      <path d="m108 31 4-7m2 12 9-6m-1 13 8-2" class="fine"/>
+    </g>
+    <g id="art-warning">
+      <use href="#floor"/>
+      <path d="M25 80 65 13q4-6 10-4l5 3 43 71-7 5-86-1q-7 0-5-7Z" fill="url(#hatch)"/>
+      <path d="M31 79 70 14q5-8 10 0l39 65q5 9-6 9H37q-12 0-6-9Z" class="sun"/>
+      <path d="M43 78 75 24l32 54Z" class="thin"/>
+      <path d="M72 42h6l-2 19h-2Z" class="ink"/><circle cx="75" cy="68" r="2.4" class="ink"/>
+      <path d="m33 32 8 4m-1-14 6 7m61-5-5 7m17 0-10 5" class="fine"/>
+    </g>
+  </defs>
+</svg>
 <header><div class="wrap">
   <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="16" cy="16" r="2"/><path d="M4 6v8m12 0V7q0-3-3-3h-3m2.5-2.5L10 4l2.5 2.5"/></svg>
-  <span id="repo"></span><span id="scope"></span>
-  <button id="print">打印全部</button>
+  <span id="repo"></span><span id="number" hidden></span><span id="scope"></span>
+  <button id="print">打印</button>
 </div></header>
 <main class="wrap">
   <h1 id="title"></h1>
-  <div class="row" id="meta"><span class="mono" id="range"></span><span id="verdict"></span></div>
   <p id="summary"></p>
-  <p id="flow"></p>
+  <span id="verdict"></span>
+  <figure id="diagram" hidden aria-label="改动示意图"></figure>
   <section id="files" hidden>
     <div class="toolbar">
       <h2>变更文件 <small id="fileCount"></small></h2>
       <div id="total" class="counts"></div>
       <small id="matchCount" aria-live="polite"></small>
-      <input type="search" id="fileSearch" aria-label="搜索文件或改动原因" placeholder="搜索文件或改动原因">
+      <label id="search">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5"/></svg>
+        <input type="search" id="fileSearch" aria-label="搜索文件或修改原因" placeholder="搜索文件">
+      </label>
+      <button id="allFiles">展开全部</button>
     </div>
-    <table aria-label="逐文件变更说明">
-      <thead><tr><th scope="col">文件</th><th scope="col">改了什么</th><th scope="col">为什么改</th></tr></thead>
-      <tbody id="fileRows"></tbody>
-    </table>
-    <p id="sourceKey" hidden>未单独标注的修改原因来自作者说明。</p>
+    <div id="fileRows"></div>
+    <p id="sourceKey" hidden>未标注的修改原因来自作者说明。</p>
     <p class="empty" id="noFiles" hidden></p>
   </section>
   <section id="notes" hidden>
@@ -155,7 +291,7 @@ pre{background:var(--faint);border-left:2px solid var(--line);padding:10px 14px;
     <p class="empty" id="empty" hidden></p>
   </section>
   <footer id="coverage">
-    <h2>核对范围</h2><ul id="checks"></ul><ul id="gaps"></ul>
+    <span class="mono" id="range"></span><ul id="checks"></ul><ul id="gaps"></ul>
   </footer>
   <noscript>请在启用 JavaScript 的本地浏览器中打开此报告。</noscript>
 </main>
@@ -182,58 +318,134 @@ $("range").textContent=data.base+" → "+data.head;
 $("scope").textContent=scopes[data.scope];
 $("verdict").textContent=verdicts[data.verdict]||"";
 $("verdict").className=data.verdict;
-$("flow").textContent=(data.flow||[]).join("  →  ");
+const issueNumber=data.title.match(/^\s*(#\d+)\s+(.+)$/);
+if(issueNumber){
+  $("number").hidden=false;
+  $("number").textContent=issueNumber[1];
+  $("title").textContent=issueNumber[2];
+}
 $("notes").hidden=!data.assessment && !data.focus?.length;
-for (const key of ["checks","gaps","focus"]) for (const s of data[key]||[]) add($(key),"li",s);
+for(const key of ["checks","gaps","focus"]) for(const s of data[key]||[]) add($(key),"li",s);
 
 function lineCounts(parent,added,removed){
   add(parent,"span","+"+added,"add");
   add(parent,"span","−"+removed,"del");
 }
-function fileRow(f){
-  const tr=add($("fileRows"),"tr");
-  const cell=add(tr,"td");
-  const code=add(cell,"code");
-  const start=f.path.lastIndexOf("/")+1;
-  if (start) add(code,"span",f.path.slice(0,start),"dir");
-  code.append(f.path.slice(start));
-  const meta=add(cell,"div",f.status,"file-meta");
-  if (f.added!==undefined) lineCounts(add(meta,"span",null,"counts"),f.added,f.removed);
-  const change=add(tr,"td");
-  change.dataset.label="改了什么";
-  add(change,"span",f.change);
-  const reason=add(tr,"td");
-  reason.dataset.label="为什么改";
-  const why=add(reason,"span");
-  if(f.basis==="unknown") add(why,"span","待确认","uncertain");
-  if(f.basis==="inferred") add(why,"span","推断","basis");
-  why.append(f.why);
-  return {tr, search:tr.textContent.toLowerCase()};
+function fileRow(f,i){
+  const row=add($("fileRows"),"article",null,"file");
+  const button=add(row,"button",null,"file-button");
+  const name=f.path.slice(f.path.lastIndexOf("/")+1);
+  add(button,"code",repeated.has(name)||f.path.includes("→")?f.path:name,"filename");
+  button.title=f.path;
+  add(button,"span",f.change,"change");
+  const more=add(row,"div",null,"file-more");
+  more.id="file-"+i;
+  const meta=add(more,"div",null,"file-meta");
+  add(meta,"code",f.path);
+  add(meta,"span",f.status);
+  if(f.added!==undefined) lineCounts(add(meta,"span",null,"counts"),f.added,f.removed);
+  const reason=add(more,"p",null,"reason");
+  add(reason,"span",{stated:"修改原因",inferred:"修改原因（推断）",unknown:"原因待确认"}[f.basis]);
+  reason.append(f.why);
+  function expand(on){
+    button.setAttribute("aria-expanded",String(on));
+    more.hidden=!on;
+  }
+  button.setAttribute("aria-controls",more.id);
+  button.onclick=()=>{expand(more.hidden);syncFiles()};
+  expand(false);
+  return {row,button,more,expand,file:f,search:row.textContent.toLowerCase()};
 }
 const files=data.files||[];
+const seen=new Set(), repeated=new Set();
+for(const f of files){
+  const name=f.path.slice(f.path.lastIndexOf("/")+1);
+  if(seen.has(name)) repeated.add(name);
+  seen.add(name);
+}
 const rows=files.map(fileRow);
+function syncFiles(){
+  const visible=rows.filter(r=>!r.row.hidden);
+  $("allFiles").disabled=!visible.length;
+  $("allFiles").textContent=visible.length && visible.every(r=>!r.more.hidden)?"收起全部":"展开全部";
+  $("sourceKey").hidden=!visible.some(r=>r.file.basis==="stated" && !r.more.hidden);
+}
 function searchFiles(q){
   let count=0;
-  for(const row of rows){
-    row.tr.hidden=!row.search.includes(q);
-    if(!row.tr.hidden) count++;
+  for(const r of rows){
+    r.row.hidden=!r.search.includes(q);
+    if(!r.row.hidden) count++;
+    if(q && r.file.why.toLowerCase().includes(q)) r.expand(true);
   }
   $("matchCount").textContent=q?"匹配 "+count+" 项":"";
   $("noFiles").hidden=!!count;
   $("noFiles").textContent=rows.length?"没有匹配项。":data.file_count===0?"该范围没有文件改动。":"尚未取得文件清单。";
+  syncFiles();
 }
 if(data.files){
   $("files").hidden=false;
-  $("sourceKey").hidden=!files.some(f=>f.basis==="stated");
   const complete=data.file_count===files.length;
-  $("fileCount").textContent=complete?files.length+" 个":"已列 "+files.length+" / "+(data.file_count??"总数未知");
+  $("fileCount").textContent=complete?files.length:"已列 "+files.length+" / "+(data.file_count??"总数未知");
   if(complete && files.length && files.every(f=>f.added!==undefined)){
     const total=k=>files.reduce((sum,f)=>sum+f[k],0);
     lineCounts($("total"),total("added"),total("removed"));
   }
-  $("fileSearch").hidden=!files.length;
+  $("search").hidden=$("allFiles").hidden=!files.length;
   $("fileSearch").oninput=()=>searchFiles($("fileSearch").value.trim().toLowerCase());
+  $("allFiles").onclick=()=>{
+    const show=rows.some(r=>!r.row.hidden && r.more.hidden);
+    for(const r of rows) if(!r.row.hidden) r.expand(show);
+    syncFiles();
+  };
   searchFiles("");
+}
+function svg(parent,tag,attrs){
+  const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+  parent.append(el);
+  return el;
+}
+function illustrate({type,items}){
+  const fig=$("diagram");
+  fig.hidden=false;
+  fig.classList.toggle("four",items.length===4);
+  fig.setAttribute("aria-label",{flow:"处理顺序",parts:"职责分工",compare:"改动对比"}[type]);
+  for(const [i,item] of items.entries()){
+    const target=rows.find(r=>r.file.path===item.file);
+    const step=add(fig,target?"button":"div",null,"step");
+    const picture=svg(step,"svg",{viewBox:"0 0 144 106",class:"drawing","aria-hidden":true});
+    svg(picture,"use",{href:"#art-"+item.art});
+    const caption=add(step,"span");
+    const label=add(caption,"span",item.label,"step-title");
+    if(item.note) add(caption,"small",item.note);
+    if(target){
+      add(label,"span","↘","link-mark");
+      step.title="查看 "+item.file;
+      step.setAttribute("aria-controls",target.more.id);
+      step.onclick=()=>{
+        $("fileSearch").value="";
+        searchFiles("");
+        target.expand(true);
+        syncFiles();
+        target.button.focus({preventScroll:true});
+        target.row.scrollIntoView({block:"center"});
+      };
+    }
+    if(type==="flow" && i+1<items.length){
+      const arrow=svg(step,"svg",{viewBox:"0 0 104 22",class:"connector",preserveAspectRatio:"none","aria-hidden":true});
+      svg(arrow,"path",{d:"M2 12Q49 5 100 12m-9-6 10 6-11 5",stroke:"currentColor",fill:"none","stroke-width":1.35,"stroke-linecap":"round","stroke-linejoin":"round"});
+    }
+  }
+}
+if(data.diagram){
+  illustrate(data.diagram);
+}else if(data.flow){
+  if(data.flow.length<=4){
+    illustrate({type:"flow",items:data.flow.map((label,i)=>({label,art:["config","layers","blocks","queue"][i]}))});
+  }else{
+    $("diagram").hidden=false;
+    $("diagram").textContent=data.flow.join(" → ");
+  }
 }
 
 function card(f,i){
@@ -306,20 +518,25 @@ if(data.scope!=="overview"){
   $("query").oninput=refresh;
   refresh();
 }
-let saved;
+let saved, savedFiles;
 window.addEventListener("beforeprint",()=>{
   if(saved) return;
   saved=cards.map(({box})=>[box.hidden,box.open]);
   for(const {box} of cards){box.hidden=false;box.open=true}
   $("empty").hidden=!!cards.length;
-  if(data.files) searchFiles("");
+  savedFiles=rows.map(r=>[r.row.hidden,r.more.hidden]);
+  for(const r of rows){r.row.hidden=false;r.expand(true)}
+  $("noFiles").hidden=!!rows.length;
+  syncFiles();
 });
 window.addEventListener("afterprint",()=>{
   if(!saved) return;
   cards.forEach(({box},i)=>{[box.hidden,box.open]=saved[i]});
   saved=null;
   $("empty").hidden=cards.some(c=>!c.box.hidden);
-  if(data.files) $("fileSearch").oninput();
+  rows.forEach((r,i)=>{r.row.hidden=savedFiles[i][0];r.expand(!savedFiles[i][1])});
+  $("noFiles").hidden=rows.some(r=>!r.row.hidden);
+  syncFiles();
   syncToggle();
 });
 $("print").onclick=()=>window.print();
