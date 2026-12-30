@@ -3,7 +3,7 @@
 ## 生成
 
 1. 把核实过的评审结果写成 UTF-8 JSON，放在本次任务独立的临时目录。字段值用用户语言，固定界面为中文。输入只含评审所需的短片段和相对路径，移除密钥、隐私和无关源码。源码和标题用原始纯文本，不写 HTML。
-2. 定位本文件所在 skill 的根目录，用 Python 3.9+ 运行 `python -B "<skill-root>/scripts/render_review.py" "<review.json>"`。默认在系统临时目录下生成全新的独立 HTML 并输出绝对路径。指定持久化文件时附加 `-o "<new-file.html>"`，父目录须存在，不覆盖同名文件。无需联网或安装包。
+2. 定位本文件所在 skill 的根目录，用 Python 3.9+ 运行 `python -B "<skill-root>/scripts/render_review.py" "<review.json>"`。从本地 Git 提取步骤的 diff 时附加 `--repo "<仓库根目录>"`。默认在系统临时目录下生成全新的独立 HTML 并输出绝对路径。指定持久化文件时附加 `-o "<new-file.html>"`，父目录须存在，不覆盖同名文件。无需联网或安装包。
 3. 核对生成成功、结论和条目数一致，向用户提供可点击的绝对路径。脚本从 JSON 生成报告，代码判断由评审者完成。若环境无法生成文件，保留文字评审，并用简洁的文本流程图展示关键路径，说明限制。
 
 ## 对比同一场景的修改前后
@@ -15,9 +15,17 @@
 3. **每条线说清谁做什么**。`kind: "call"` 用实线从调用方指向被调用方，`"data"` 用虚线从数据提供方指向接收方，`"local"` 在 `from` 所在列标注内部计算、分支或异常。`from` 和 `to` 必须匹配参与者名称。`label` 写函数、参数、返回值或条件，尽量一行。函数名太长放入 `source`，用版本、路径、行号或符号提供查证依据。`file` 可填写文件清单中的精确路径，支持定位。
 4. **只突出实际差异**。用 `changed: true` 突出删除、新增、移动或改道的步骤。步骤只在一侧出现时，另一侧可用 `null` 占位对齐，避免捏造调用。新入口在旧版确实不存在时用空数组，在标题里说明。用主题的 `note` 补充输入条件和变化的影响。并列路径、可选回退和异常路径需讲明条件，避免误画成必经步骤。
 
+## 从图中步骤展开代码
+
+为每个有依据的步骤写 `diff`，值为顶层 `patches` 的键数组。首项是点击时直接展示的改动，额外项用于切换同一行为的其他改动，例如调用点和被调函数。多个步骤可以共用同一块。为补丁写简短的 `title`、清单中的 `file`，再选一条实际删除行的旧行号 `before` 或新增行的新行号 `after`。上下文行不能用作锚点。
+
+- **本地提交**。将 `base` 和 `head` 填成与评审范围一致的固定提交 SHA，PR 的 `base` 通常为已核实的 merge-base。传入 `--repo` 后脚本按文件读取这两个提交的 Git diff，按行号选块，无需手抄补丁。示例为 `"patches":{"pass":{"file":"planner.py","title":"传递批次","after":23}}`，对应步骤填 `"diff":["pass"]`。只使用自己核对过的版本、路径和行号。
+- **已有补丁或工作区**。省略 `--repo`，给每项提供从 `@@` 头开始的一个真实 unified diff 块 `hunk`，保留行首空格、`+`、`-` 和空行。重命名用文件清单中的同一展示路径和原始补丁块。不要用建议代码、伪代码或与步骤无关的邻近改动补齐。下例是可直接渲染的模拟数据。
+- **保持上下文准确**。没有变化的步骤可用 `source` 注明原调用点，关联直接影响它的 diff，省略 `changed`，界面会标明关联关系。无可靠补丁时只保留文件定位或来源，在 `gaps` 说明限制。生成前检查选中的片段和上下文不含敏感内容。报告只保存所选块，超过 40 行的块会在目标行附近截取并标明节选。验证每个主题至少一个步骤的路径、行号和增删方向。
+
 ## 初评报告
 
-普通初评用 `scope: "overview"`。保留目标与预期行为、真实的文件清单和初步判断。不填写缺陷列表，无需行号、代码片段、严重度或测试结果。标题避免重复仓库名。开头用两句短话说明目标和行为变化，具体选项名和边界放到对应文件行。每格优先写一个关键变化或理由，省去“根据提交说明”“推断”等开场词，模板已标记来源。核对范围不重复表格里的文件数、行数和版本号。
+普通初评用 `scope: "overview"`。保留目标与预期行为、真实的文件清单和初步判断。代码按需展开，默认不展示逐行点评或缺陷列表。标题避免重复仓库名。开头用两句短话说明目标和行为变化，具体选项名和边界放到对应文件行。每格优先写一个关键变化或理由，省去“根据提交说明”“推断”等开场词，模板已标记来源。核对范围不重复表格里的文件数、行数和版本号。
 
 ```json
 {
@@ -25,27 +33,33 @@
   "base": "main", "head": "batch",
   "scope": "overview",
   "summary": "原来只能逐条申请空间。批量入口先计算整批所需的块数，目标是避免一部分请求已进入队列，另一部分却没有可用空间。",
+  "patches": {
+    "batch": {
+      "file":"planner.py","title":"整批检查可用量","after":23,
+      "hunk":"@@ -19 +19,9 @@\n     return pool.reserve(size)\n+\n+\n+def admit_batch(pool, sizes):\n+    required = sum(sizes)\n+    if required > pool.available_blocks():\n+        return False\n+    pool.reserve(required)\n+    return True"
+    }
+  },
   "comparisons": [{
     "title": "剩余 3 块，依次申请 2 块和 2 块",
     "actors": ["调用方", "调度器", "缓存池"],
     "before": {
       "caption": "第一条已入队，第二条失败",
       "events": [
-        {"from":"调用方","to":"调度器","kind":"call","label":"提交第一条"},
-        {"from":"调度器","to":"缓存池","kind":"call","label":"申请 2 块","changed":true,"file":"planner.py"},
-        {"from":"缓存池","to":"调度器","kind":"data","label":"分配成功，余 1 块"},
-        {"from":"调用方","to":"调度器","kind":"call","label":"再提交第二条"},
-        {"from":"调度器","to":"调用方","kind":"data","label":"第二条超额","changed":true}
+        {"from":"调用方","to":"调度器","kind":"call","label":"提交第一条","diff":["batch"]},
+        {"from":"调度器","to":"缓存池","kind":"call","label":"申请 2 块","file":"planner.py","diff":["batch"]},
+        {"from":"缓存池","to":"调度器","kind":"data","label":"分配成功，余 1 块","diff":["batch"]},
+        {"from":"调用方","to":"调度器","kind":"call","label":"再提交第二条","diff":["batch"]},
+        {"from":"调度器","to":"调用方","kind":"data","label":"第二条超额","diff":["batch"]}
       ]
     },
     "after": {
       "caption": "先查整批用量，全部拒绝",
       "events": [
-        {"from":"调用方","to":"调度器","kind":"call","label":"提交整批","changed":true},
-        {"from":"调度器","to":"缓存池","kind":"call","label":"查询可用量","changed":true,"file":"planner.py"},
-        {"from":"缓存池","to":"调度器","kind":"data","label":"可用 3 块"},
-        {"from":"调度器","kind":"local","label":"4 > 3","changed":true},
-        {"from":"调度器","to":"调用方","kind":"data","label":"整批拒绝","changed":true}
+        {"from":"调用方","to":"调度器","kind":"call","label":"提交整批","changed":true,"diff":["batch"]},
+        {"from":"调度器","to":"缓存池","kind":"call","label":"查询可用量","changed":true,"file":"planner.py","diff":["batch"]},
+        {"from":"缓存池","to":"调度器","kind":"data","label":"可用 3 块","diff":["batch"]},
+        {"from":"调度器","kind":"local","label":"4 > 3","changed":true,"diff":["batch"]},
+        {"from":"调度器","to":"调用方","kind":"data","label":"整批拒绝","changed":true,"diff":["batch"]}
       ]
     }
   }],
