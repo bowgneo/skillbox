@@ -40,14 +40,49 @@ def choice(obj, key, choices, label):
     require(obj.get(key) in choices, f"{label}.{key} must be one of {choices}")
 
 
+def validate_files(data):
+    files = data.get("files")
+    require(isinstance(files, list), "review.files must be an array")
+    paths = set()
+    for i, row in enumerate(files):
+        label = f"files[{i}]"
+        require(isinstance(row, dict), f"{label} must be an object")
+        strings(row, "path status change why", label)
+        choice(row, "basis", ("stated", "inferred", "unknown"), label)
+        if "added" in row or "removed" in row:
+            for key in ("added", "removed"):
+                require(
+                    type(row.get(key)) is int and row[key] >= 0,
+                    f"{label}.{key} must be a nonnegative line count",
+                )
+        path = row["path"]
+        require(path not in paths, f"Duplicate file: {path}")
+        paths.add(path)
+    count = data.get("file_count")
+    if count is not None:
+        require(type(count) is int and count >= len(files), "Invalid file_count")
+    if count != len(files):
+        require(data.get("gaps"), "Explain incomplete file coverage in gaps")
+
+
 def validate(data):
     require(isinstance(data, dict), "Expected a JSON object")
     strings(data, "repo title base head summary", "review")
-    choice(data, "scope", ("full", "partial", "focused"), "review")
+    choice(data, "scope", ("overview", "full", "partial", "focused"), "review")
     items(data, "checks", "review", 1)
-    items(data, "gaps", "review", int(data["scope"] != "full"))
+    items(data, "gaps", "review", int(data["scope"] in ("partial", "focused")))
+    items(data, "focus", "review")
+    if "assessment" in data:
+        strings(data, "assessment", "review")
     if "flow" in data:
         items(data, "flow", "review", 2)
+    if data["scope"] == "overview" or "files" in data or "file_count" in data:
+        validate_files(data)
+    if data["scope"] == "overview":
+        require(
+            data.setdefault("findings", []) == [], "Use focus for overview questions"
+        )
+        return
     findings = data.get("findings")
     require(isinstance(findings, list), "review.findings must be an array")
     for i, f in enumerate(findings):
@@ -73,6 +108,9 @@ def validate(data):
 
 def prepare(data):
     validate(data)
+    if data["scope"] == "overview":
+        data["verdict"] = "overview"
+        return data
     findings = data["findings"]
     for f in findings:
         f["blocking"] = (
